@@ -2,32 +2,31 @@
 
 Tiny zero-dependency Node redirect service for **go.spross.dev**.
 
-Fetches shortlinks from Payload CMS (`/api/shortlinks`) every 5 minutes and serves them as 302 redirects, so a changed destination reaches devices that followed the link before (a 301 is cached by browsers).
+Serves the fixed list in `src/links.mjs` as 302 redirects, so a changed destination reaches devices that followed the link before (a 301 is cached by browsers). The list changes by PR; a merge deploys. Printed postcards point at these codes: never remove or rename one that went to print.
+
+Until 2026-12-03 the links lived in Payload CMS (`/api/shortlinks`) and were fetched every 5 minutes; they moved here when Payload was retired.
 
 ## Routes
 
 - `GET /<code>` → 302 to the destination (preserves query params unless `stripQueryParams: true`)
-- `GET /healthz` → JSON `{ ok, entries, lastFetch, lastError }`
+- `GET /healthz` → JSON `{ ok, entries }`
 - `GET /` → 301 to `FALLBACK_URL` (default `https://www.spross.dev`)
 - Anything else → 404
 
 ## Env vars
 
-| Variable             | Default                                       |
-| -------------------- | --------------------------------------------- |
-| `PAYLOAD_API_URL`    | `https://preview.spross.app/api/shortlinks`   |
-| `PAYLOAD_API_TOKEN`  | (required)                                    |
-| `REFRESH_MS`         | `300000` (5 min)                              |
-| `FALLBACK_URL`       | `https://www.spross.dev`                      |
-| `PORT`               | `3000`                                        |
+| Variable       | Default                  |
+| -------------- | ------------------------ |
+| `FALLBACK_URL` | `https://www.spross.dev` |
+| `PORT`         | `3000`                   |
 
 ## Local dev
 
 ```bash
-echo "PAYLOAD_API_TOKEN=..." > .env
 npm run dev
+npm test
 ```
 
 ## Deploy
 
-Dokploy app in the `spross` project. Dockerfile is the build type; sets `PAYLOAD_API_TOKEN` via env. Domain `go.spross.dev` points at the Hetzner edge.
+Dokploy app in the `spross` project. Dockerfile is the build type. Domain `go.spross.dev` points at the Hetzner edge.
