@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { server } from '../src/server.mjs';
+import { createApp } from '../src/app.mjs';
+
+const server = createApp({ fallbackUrl: 'https://www.spross.dev' });
 
 let base;
 before(async () => {
@@ -32,6 +34,11 @@ test('postcard codes answer 302 to the same targets as before', async () => {
 test('query params are appended', async () => {
   const res = await get('/mallorca?x=1');
   assert.equal(res.headers.get('location'), `${expected.mallorca}&x=1`);
+});
+
+test('malformed escape is 404, not a crash', async () => {
+  assert.equal((await get('/%E0')).status, 404);
+  assert.equal((await get('/healthz')).status, 200);
 });
 
 test('unknown code is 404, root goes to the fallback, healthz is ok', async () => {
