@@ -1,12 +1,13 @@
 {
   "name": "shortlinks",
   "version": "2.0.0",
-  "description": "Tiny redirect service for go.spross.dev. Fetches shortlinks from Payload CMS and serves them as 301 redirects.",
+  "description": "Tiny redirect service for go.spross.dev. Serves a fixed list of shortlinks as 302 redirects.",
   "type": "module",
   "main": "src/server.mjs",
   "scripts": {
     "start": "node src/server.mjs",
-    "dev": "node --watch --env-file=.env src/server.mjs"
+    "dev": "node --watch src/server.mjs",
+    "test": "node --test test/"
   },
   "engines": {
     "node": ">=20"
